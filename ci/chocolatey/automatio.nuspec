@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>automatio</id>
+    <version>0.0.0</version>
+    <title>Automatio CLI</title>
+    <authors>Automatio</authors>
+    <owners>automatio</owners>
+    <projectUrl>https://automatio.ai</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/automatio-co/cli@main/ci/chocolatey/icon.png</iconUrl>
+    <licenseUrl>https://github.com/automatio-co/cli/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/automatio-co/cli</projectSourceUrl>
+    <packageSourceUrl>https://github.com/automatio-co/cli/tree/main/ci/chocolatey</packageSourceUrl>
+    <docsUrl>https://github.com/automatio-co/cli#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/automatio-co/cli/issues</bugTrackerUrl>
+    <copyright>Automatio OÜ</copyright>
+    <tags>automatio cli ai agent research web-search foss</tags>
+    <summary>Give a task to an Automatio AI agent from the command line, search the web, read a page.</summary>
+    <description><![CDATA[
+The command line tool of [Automatio](https://automatio.ai), one AI agent for automation, coding and research. Describe a job in plain words; the agent works on it and brings back the result, in your terminal or in a script.
+
+```
+automatio run "In one sentence: what is the newest stable Go version according to go.dev/dl?"
+automatio search "postgres connection pooling"
+automatio read https://go.dev/dl/
+automatio screenshot https://example.com -o page.png
+```
+
+The answer goes to standard output and everything else to standard error, so `automatio run "..." > answer.md` holds the answer alone.
+
+### Sign in
+
+Make an API key at [automatio.ai/integrations](https://automatio.ai/integrations?tab=api-keys) and run `automatio login`. The key is kept in the Windows Credential Manager. For `automatio run`, switch on **Agent runs** for the key.
+
+### Good to know
+
+* An Automatio account is needed. It is free to start with 1,000 credits, no card. [Prices](https://automatio.ai/pricing)
+* The answers are written by an AI and can be wrong or incomplete. Do not let one decide alone on something you cannot undo.
+* The program sends your goal and your key to `automatio.ai`. It collects no usage data. [Privacy policy](https://automatio.ai/privacy)
+]]></description>
+    <releaseNotes>https://github.com/automatio-co/cli/releases</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
