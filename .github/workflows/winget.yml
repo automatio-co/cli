@@ -1,0 +1,38 @@
+# Validates the WinGet manifests of the newest release and installs them on a real Windows,
+# as microsoft/winget-pkgs asks before a pull request.
+name: WinGet manifest
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  winget:
+    runs-on: windows-2025
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - run: |
+          $run = gh run list --workflow release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'
+          gh run download $run --name winget --dir out
+          $folder = Split-Path (Get-ChildItem out -Recurse -Filter *.installer.yaml).FullName
+          "FOLDER=$folder" >> $env:GITHUB_ENV
+      - run: |
+          winget --version
+          winget validate --manifest $env:FOLDER
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - run: |
+          winget settings --enable LocalManifestFiles
+          winget install --manifest $env:FOLDER --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - run: |
+          $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'User') + ';' + [Environment]::GetEnvironmentVariable('PATH', 'Machine')
+          automatio --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

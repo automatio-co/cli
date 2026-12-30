@@ -1,6 +1,6 @@
 {
   "name": "@automatio-ai/cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Command line tool for Automatio: give tasks to an AI agent, search the web, read pages, take screenshots",
   "keywords": ["automatio", "ai-agent", "cli", "web-search", "screenshot", "research"],
   "homepage": "https://automatio.ai",

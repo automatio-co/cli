@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "checksums": {
-    "automatio_darwin_amd64.tar.gz": "602fda0963b58cc9dc7151b3dcc7447d60da4070c259b373ec1fcfd279db1a54",
-    "automatio_darwin_arm64.tar.gz": "8051d7472c87da5427fb0dc23aad1db8c2194c825317650fb87fd5d58af1678e",
-    "automatio_linux_amd64.tar.gz": "501b732731bf3283e1e27ce0e52debe452d5efce032184207604356213fcb858",
-    "automatio_linux_arm64.tar.gz": "02357688b541ac04d58894a6f3d3ab7f2a7e019b1b1a386074ac2e24929bbe30",
-    "automatio_windows_amd64.zip": "aa23f092e429ae6f1516f402c0f994ca2035497b0b8a32316e8f824073c9b78f",
-    "automatio_windows_arm64.zip": "c907955cfead6ea372b7b086621fcf15a2a95dfedb5179b0022cc691f0e7a39b"
+    "automatio_darwin_amd64.tar.gz": "c161f68b7333547191a21a81bff019ffd2b68d89e7d388bfad30cdde17caf3b3",
+    "automatio_darwin_arm64.tar.gz": "422e1fcaa40bec13ee836ab7d9a44c71980ca14e777d91fea127c9c3fbcd3b2f",
+    "automatio_linux_amd64.tar.gz": "df28023395ab0b233573ba374735e30e7a59271d062401c8f605c66ad26a0392",
+    "automatio_linux_arm64.tar.gz": "01d455beabbea437928a2a9352e0a5a51ad9b7b8f592100dc31448c2c5bdb3dc",
+    "automatio_windows_amd64.zip": "9edf72c7ef7320f0cc22b642d09dfecce47efe4d6f1c291d77c6864def67afbc",
+    "automatio_windows_arm64.zip": "1c87afea34d77ec0fcedea531e4c218fc237cbc37864c59448fb6bb9d43bdcef"
   }
 }
