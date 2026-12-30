@@ -4,8 +4,8 @@ icon: https://raw.githubusercontent.com/automatio-co/cli/main/ci/plugin/automati
 description: Hand a task in plain words to an AI agent and use its answer in your pipeline.
 author: Automatio
 tags: [ai, research, report]
-containerImage: ghcr.io/automatio-co/ci-plugin
-containerImageUrl: https://github.com/automatio-co/cli/pkgs/container/ci-plugin
+containerImage: registry.gitlab.com/automatio-ai/cli/ci-plugin
+containerImageUrl: https://gitlab.com/automatio-ai/cli/container_registry
 url: https://github.com/automatio-co/cli/tree/main/ci/plugin
 ---
 
@@ -20,7 +20,7 @@ when:
 
 steps:
   - name: news
-    image: ghcr.io/automatio-co/ci-plugin:1
+    image: registry.gitlab.com/automatio-ai/cli/ci-plugin:1
     settings:
       api_key:
         from_secret: automatio_api_key

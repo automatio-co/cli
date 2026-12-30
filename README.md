@@ -22,10 +22,15 @@ The answer goes to standard output and everything else to standard error, so `au
 | Nix | `nix run github:automatio-co/cli` |
 | mise | `mise use -g github:automatio-co/cli` |
 | eget | `eget automatio-co/cli --asset tar.gz --file automatio` |
+| Docker | `docker run --rm -e AUTOMATIO_API_KEY registry.gitlab.com/automatio-ai/cli:1 search "postgres connection pooling"` |
+| asdf | `asdf plugin add automatio https://github.com/automatio-co/asdf-automatio.git` |
+| Dev container | the feature [`registry.gitlab.com/automatio-ai/cli/features/automatio:1`](https://github.com/automatio-co/devcontainer-features/tree/main/src/automatio) |
 | Go | `go install github.com/automatio-co/cli/cmd/automatio@latest` |
 | deb, rpm, apk, Arch package | on the [releases page](https://github.com/automatio-co/cli/releases/latest) |
 
 Every release has checksums and a [build attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations): `gh attestation verify <file> --repo automatio-co/cli`.
+
+Ready for pipelines: [GitHub Actions](https://github.com/automatio-co/automatio-action), [GitLab](https://gitlab.com/automatio-ai/agent-task), [Azure Pipelines](https://marketplace.visualstudio.com/items?itemName=automatio.automatio-agent-task), [Buildkite](https://github.com/automatio-co/automatio-buildkite-plugin), [Bitrise](https://github.com/automatio-co/bitrise-step-automatio), [Dagger](https://github.com/automatio-co/dagger-automatio), [Tekton](https://github.com/automatio-co/tekton-automatio), and [Woodpecker, Drone and Harness](ci/plugin).
 
 ## Sign in
 

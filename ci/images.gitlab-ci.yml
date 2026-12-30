@@ -75,3 +75,17 @@ images:
         said="$(docker run --rm --platform "$platform" "$CI_REGISTRY_IMAGE/ci-plugin:$version" 2>&1 || true)"
         echo "$said" | grep -F "the setting api_key is empty"
       done
+
+# The dev container feature of github.com/automatio-co/devcontainer-features, as
+# registry.gitlab.com/automatio-ai/cli/features/automatio. A version that is
+# there already is left as it is.
+features:
+  image: node:24
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - git clone -q --depth 1 https://github.com/automatio-co/devcontainer-features.git "$CI_PROJECT_DIR/features"
+    - mkdir -p ~/.docker
+    - printf '{"auths":{"%s":{"auth":"%s"}}}' "$CI_REGISTRY" "$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 -w0)" > ~/.docker/config.json
+    - npx --yes @devcontainers/cli@0.93.0 features publish --registry "$CI_REGISTRY" --namespace "$CI_PROJECT_PATH/features" "$CI_PROJECT_DIR/features/src"
+    - npx --yes @devcontainers/cli@0.93.0 features info manifest "$CI_REGISTRY_IMAGE/features/automatio:1"
