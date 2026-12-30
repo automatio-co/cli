@@ -13,7 +13,7 @@ main() {
   case "$(uname -s)" in
     Linux) os=linux ;;
     Darwin) os=darwin ;;
-    *) fail "no build for $(uname -s) here; on Windows use Scoop or npm: https://github.com/automatio-co/cli#install" ;;
+    *) fail "no build for $(uname -s) here; on Windows use Scoop: https://github.com/automatio-co/cli#install" ;;
   esac
   case "$(uname -m)" in
     x86_64 | amd64) arch=amd64 ;;

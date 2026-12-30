@@ -1,0 +1,83 @@
+# Installs the newest release in each way the README names, on a real machine.
+name: Install
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  schedule:
+    - cron: "0 5 * * 1"
+permissions:
+  contents: read
+env:
+  # Tools that ask GitHub for the newest release hit its limit for strangers.
+  GITHUB_TOKEN: ${{ github.token }}
+jobs:
+  homebrew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: |
+          PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
+          brew install automatio-co/tap/automatio
+          automatio --version
+          brew audit --cask --strict automatio-co/tap/automatio
+  script:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: curl -fsSL https://raw.githubusercontent.com/automatio-co/cli/main/install.sh | sh
+      - run: ~/.local/bin/automatio --version
+  scoop:
+    runs-on: windows-latest
+    steps:
+      - uses: MinoruSekine/setup-scoop@f1cc59be496ed3a1801a5f64efe5c60ba3d6bb75 # v5.0.1
+      - shell: pwsh
+        run: |
+          scoop bucket add automatio https://github.com/automatio-co/scoop-bucket
+          scoop install automatio
+          automatio --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+  nix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix run github:automatio-co/cli -- --version
+  mise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          install: false
+      - run: mise exec github:automatio-co/cli -- automatio --version
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - run: go install github.com/automatio-co/cli/cmd/automatio@latest
+      - run: ~/go/bin/automatio --version
+      - run: go install github.com/zyedidia/eget@latest
+      - run: ~/go/bin/eget automatio-co/cli --to /tmp/automatio && /tmp/automatio --version
+  packages:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "debian:stable-slim", file: automatio_linux_amd64.deb, install: "apt-get install -y ./p.deb", as: p.deb }
+          - { image: "fedora:latest", file: automatio_linux_amd64.rpm, install: "dnf install -y ./p.rpm", as: p.rpm }
+          - { image: "alpine:latest", file: automatio_linux_amd64.apk, install: "apk add --allow-untrusted ./p.apk", as: p.apk }
+          - { image: "archlinux:latest", file: automatio_linux_amd64.pkg.tar.zst, install: "pacman -U --noconfirm ./p.pkg.tar.zst", as: p.pkg.tar.zst }
+    steps:
+      - run: |
+          curl -fsSL -o ${{ matrix.as }} https://github.com/automatio-co/cli/releases/latest/download/${{ matrix.file }}
+          docker run --rm -v "$PWD:/w" -w /w ${{ matrix.image }} sh -c "${{ matrix.install }} >/dev/null && automatio --version"

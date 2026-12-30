@@ -157,7 +157,7 @@ release:
   draft: false
   footer: |
 
-    Install: `brew install automatio-co/tap/automatio`, `scoop`, `npm install -g @automatio-ai/cli` and more, see the [README](https://github.com/automatio-co/cli#install).
+    Install: `brew install automatio-co/tap/automatio`, Scoop, Nix, mise and more, see the [README](https://github.com/automatio-co/cli#install).
 
 changelog:
   use: github

@@ -17,7 +17,6 @@ The answer goes to standard output and everything else to standard error, so `au
 | --- | --- |
 | Homebrew (macOS, Linux) | `brew install automatio-co/tap/automatio` |
 | Scoop (Windows) | `scoop bucket add automatio https://github.com/automatio-co/scoop-bucket` then `scoop install automatio` |
-| npm | `npm install -g @automatio-ai/cli` or `npx @automatio-ai/cli` |
 | Script (macOS, Linux) | `curl -fsSL https://raw.githubusercontent.com/automatio-co/cli/main/install.sh \| sh` |
 | Docker | `docker run --rm -e AUTOMATIO_API_KEY ghcr.io/automatio-co/cli me` |
 | Nix | `nix run github:automatio-co/cli` |
