@@ -21,7 +21,7 @@ The answer goes to standard output and everything else to standard error, so `au
 | Docker | `docker run --rm -e AUTOMATIO_API_KEY ghcr.io/automatio-co/cli me` |
 | Nix | `nix run github:automatio-co/cli` |
 | mise | `mise use -g github:automatio-co/cli` |
-| eget | `eget automatio-co/cli --asset tar.gz` |
+| eget | `eget automatio-co/cli --asset tar.gz --file automatio` |
 | Go | `go install github.com/automatio-co/cli/cmd/automatio@latest` |
 | deb, rpm, apk, Arch package | on the [releases page](https://github.com/automatio-co/cli/releases/latest) |
 

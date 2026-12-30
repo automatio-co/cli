@@ -68,7 +68,7 @@ jobs:
       - run: go install github.com/automatio-co/cli/cmd/automatio@latest
       - run: ~/go/bin/automatio --version
       - run: go install github.com/zyedidia/eget@latest
-      - run: ~/go/bin/eget automatio-co/cli --asset tar.gz --to /tmp/automatio && /tmp/automatio --version
+      - run: ~/go/bin/eget automatio-co/cli --asset tar.gz --file automatio --to /tmp/automatio && /tmp/automatio --version
   packages:
     runs-on: ubuntu-latest
     strategy:
