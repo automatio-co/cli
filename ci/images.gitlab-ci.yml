@@ -1,0 +1,77 @@
+# The pipeline of gitlab.com/automatio-ai/cli, which reads this file from GitHub
+# (Settings > CI/CD > General pipelines > CI/CD configuration file). It puts the
+# programs of a GitHub release into two public images:
+#   registry.gitlab.com/automatio-ai/cli            the automatio command
+#   registry.gitlab.com/automatio-ai/cli/ci-plugin  the plugin for Woodpecker, Drone and Harness
+# Start it with "Run pipeline"; VERSION is a version such as 1.1.0 (default: the newest).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE =~ /^(web|schedule|api)$/
+
+images:
+  image: docker:29-cli
+  services: [docker:29-dind]
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+    GIT_STRATEGY: none
+    RELEASES: https://github.com/automatio-co/cli/releases
+  script:
+    - apk add --no-cache curl git
+    - git clone -q --depth 1 https://github.com/automatio-co/cli.git "$CI_PROJECT_DIR/source"
+    - cd "$CI_PROJECT_DIR/source"
+    - |
+      set -eu
+      version="${VERSION:-}"
+      if [ -z "$version" ]; then
+        newest="$(curl -fsSLo /dev/null -w '%{url_effective}' "$RELEASES/latest")"
+        version="${newest##*/v}"
+      fi
+      case "$version" in *[!0-9.]* | '') echo "not a version: $version"; exit 1 ;; esac
+      echo "Version $version"
+      curl -fsSLO "$RELEASES/download/v$version/checksums.txt"
+      for arch in amd64 arm64; do
+        file="automatio_linux_$arch.tar.gz"
+        curl -fsSLO "$RELEASES/download/v$version/$file"
+        grep " $file\$" checksums.txt | sha256sum -c -
+        mkdir -p "linux/$arch"
+        tar -xzf "$file" -C "linux/$arch" automatio
+      done
+      echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+      docker run --privileged --rm tonistiigi/binfmt --install arm64
+      docker context create builder
+      docker buildx create --use builder
+      raw="https://raw.githubusercontent.com/automatio-co/cli/v$version"
+      # build <Dockerfile> <image> <title> <readme> <description>
+      build() {
+        file="$1" image="$2" title="$3" readme="$4" about="$5"
+        set --
+        while read -r name value; do
+          set -- "$@" --label "$name=$value" --annotation "index:$name=$value"
+        done <<END
+      org.opencontainers.image.title $title
+      org.opencontainers.image.description $about
+      org.opencontainers.image.version $version
+      org.opencontainers.image.created $(date -u +%Y-%m-%dT%H:%M:%SZ)
+      org.opencontainers.image.source https://github.com/automatio-co/cli
+      org.opencontainers.image.documentation https://github.com/automatio-co/cli#readme
+      org.opencontainers.image.url https://automatio.ai
+      org.opencontainers.image.vendor Automatio
+      org.opencontainers.image.licenses MIT
+      io.artifacthub.package.readme-url $raw/$readme
+      io.artifacthub.package.logo-url https://raw.githubusercontent.com/automatio-co/cli/main/ci/plugin/automatio.svg
+      io.artifacthub.package.license MIT
+      io.artifacthub.package.category ai-machine-learning
+      io.artifacthub.package.keywords automatio,ai-agent,cli,ci-cd
+      END
+        docker buildx build --push --platform linux/amd64,linux/arm64 -f "$file" \
+          -t "$image:$version" -t "$image:${version%%.*}" -t "$image:latest" "$@" .
+      }
+      build Dockerfile "$CI_REGISTRY_IMAGE" "Automatio CLI" README.md \
+        "Give a task to an Automatio AI agent from the terminal, search the web, read a page, take a screenshot"
+      build ci/plugin/Dockerfile "$CI_REGISTRY_IMAGE/ci-plugin" "Automatio CI plugin" ci/plugin/README.md \
+        "Runs one Automatio task in a Woodpecker, Drone or Harness pipeline"
+      for platform in linux/amd64 linux/arm64; do
+        docker run --rm --platform "$platform" "$CI_REGISTRY_IMAGE:$version" --version | grep -F "$version"
+        said="$(docker run --rm --platform "$platform" "$CI_REGISTRY_IMAGE/ci-plugin:$version" 2>&1 || true)"
+        echo "$said" | grep -F "the setting api_key is empty"
+      done
