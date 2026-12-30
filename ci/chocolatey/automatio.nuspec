@@ -42,6 +42,6 @@ Make an API key at [automatio.ai/integrations](https://automatio.ai/integrations
     <releaseNotes>https://github.com/automatio-co/cli/releases</releaseNotes>
   </metadata>
   <files>
-    <file src="tools\**" target="tools" />
+    <file src="tools\**" target="tools" exclude="**\.gitkeep" />
   </files>
 </package>
