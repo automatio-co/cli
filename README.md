@@ -64,7 +64,7 @@ automatio get "$id" --wait --output report.md
 automatio run --continue "$id" "Now as a table with prices"
 ```
 
-Hand it a text:
+Hand it a text (a task holds 25,000 characters in all):
 
 ```sh
 git log --oneline v1.0..HEAD | automatio run --file - "Write release notes from these commits"
