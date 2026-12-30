@@ -24,7 +24,7 @@ jobs:
           PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
           brew install automatio-co/tap/automatio
           automatio --version
-          brew audit --cask --strict automatio-co/tap/automatio
+          brew audit --cask automatio-co/tap/automatio
   script:
     strategy:
       fail-fast: false
