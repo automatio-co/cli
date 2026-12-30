@@ -1,0 +1,58 @@
+name: Plugin
+# Runs the published plugin image with the real programs of Woodpecker and Drone.
+# A made-up key: the refusal comes from the real API, so everything before it worked.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  woodpecker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Load woodpecker-cli
+        run: |
+          curl -fsSL https://github.com/woodpecker-ci/woodpecker/releases/latest/download/woodpecker-cli_linux_amd64.tar.gz | tar -xz
+          ./woodpecker-cli --version
+      - name: Run a pipeline
+        run: |
+          mkdir work && cd work && git init -q
+          cat > .woodpecker.yaml <<'END'
+          skip_clone: true
+          when:
+            - event: [manual, push]
+          steps:
+            - name: ask
+              image: registry.gitlab.com/automatio-ai/cli/ci-plugin:1
+              settings:
+                api_key: aut_FAKE_madeUp
+                goal: Say hello
+          END
+          ../woodpecker-cli exec --pipeline-event manual .woodpecker.yaml > log 2>&1 || true
+          cat log
+          grep -F "does not know this API key" log
+  drone:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Load drone
+        run: |
+          curl -fsSL https://github.com/harness/drone-cli/releases/latest/download/drone_linux_amd64.tar.gz | tar -xz
+          ./drone --version
+      - name: Run a pipeline
+        run: |
+          mkdir work && cd work && git init -q
+          cat > .drone.yml <<'END'
+          kind: pipeline
+          type: docker
+          name: default
+          clone:
+            disable: true
+          steps:
+            - name: ask
+              image: registry.gitlab.com/automatio-ai/cli/ci-plugin:1
+              settings:
+                api_key: aut_FAKE_madeUp
+                goal: Say hello
+          END
+          ../drone exec .drone.yml > log 2>&1 || true
+          cat log
+          grep -F "does not know this API key" log
