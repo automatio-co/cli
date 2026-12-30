@@ -1,0 +1,14 @@
+version: "2"
+linters:
+  enable: [bodyclose, errorlint, gosec, misspell, noctx, unconvert]
+  settings:
+    staticcheck:
+      # Messages are sentences that begin with the name Automatio.
+      checks: ["all", "-ST1005"]
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, errorlint]
+      # The person names the file to read, and the pages this program writes are public text.
+      - linters: [gosec]
+        text: "G304|G301|G302"

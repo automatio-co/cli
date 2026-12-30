@@ -1,0 +1,165 @@
+version: 2
+project_name: automatio
+
+before:
+  hooks:
+    - go run ./tools/docs
+
+builds:
+  - id: automatio
+    main: ./cmd/automatio
+    binary: automatio
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X github.com/automatio-co/cli/internal/cli.Version={{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  # No version in the names, so that releases/latest/download/<name> is a fixed address.
+  - name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+      - completions/*
+      - manpages/*
+
+checksum:
+  name_template: checksums.txt
+
+nfpms:
+  - vendor: Automatio
+    homepage: https://automatio.ai
+    maintainer: Automatio <support@automatio.ai>
+    description: Give tasks to an Automatio agent from the terminal
+    license: MIT
+    section: utils
+    formats: [deb, rpm, apk, archlinux]
+    file_name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    contents:
+      - src: completions/automatio.bash
+        dst: /usr/share/bash-completion/completions/automatio
+      - src: completions/automatio.zsh
+        dst: /usr/share/zsh/vendor-completions/_automatio
+        packager: deb
+      - src: completions/automatio.zsh
+        dst: /usr/share/zsh/site-functions/_automatio
+        packager: rpm
+      - src: completions/automatio.zsh
+        dst: /usr/share/zsh/site-functions/_automatio
+        packager: archlinux
+      - src: completions/automatio.fish
+        dst: /usr/share/fish/vendor_completions.d/automatio.fish
+      - src: manpages/*.1
+        dst: /usr/share/man/man1/
+      - src: LICENSE
+        dst: /usr/share/licenses/automatio/LICENSE
+
+dockers_v2:
+  - images: [ghcr.io/automatio-co/cli]
+    tags: ["{{ .Version }}", "{{ .Major }}", latest]
+    platforms: [linux/amd64, linux/arm64]
+    labels:
+      org.opencontainers.image.title: automatio
+      org.opencontainers.image.description: Give tasks to an Automatio agent from the terminal
+      org.opencontainers.image.source: https://github.com/automatio-co/cli
+      org.opencontainers.image.url: https://automatio.ai
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+
+homebrew_casks:
+  - name: automatio
+    homepage: https://automatio.ai
+    description: Give tasks to an Automatio agent from the terminal
+    license: MIT
+    directory: Casks
+    completions:
+      bash: completions/automatio.bash
+      zsh: completions/automatio.zsh
+      fish: completions/automatio.fish
+    manpages:
+      - manpages/automatio-get.1
+      - manpages/automatio-list.1
+      - manpages/automatio-login.1
+      - manpages/automatio-logout.1
+      - manpages/automatio-me.1
+      - manpages/automatio-read.1
+      - manpages/automatio-run.1
+      - manpages/automatio-screenshot.1
+      - manpages/automatio-search.1
+      - manpages/automatio.1
+    commit_author: &author
+      name: Automatio
+      email: support@automatio.ai
+    commit_msg_template: "automatio {{ .Version }}"
+    hooks:
+      post:
+        # The binary is not notarized by Apple. Without this macOS refuses to open it.
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/automatio"]
+          end
+    repository:
+      owner: automatio-co
+      name: homebrew-tap
+      branch: main
+      git:
+        url: ssh://git@github.com/automatio-co/homebrew-tap.git
+        private_key: "{{ .Env.HOMEBREW_TAP_KEY }}"
+
+scoops:
+  - name: automatio
+    homepage: https://automatio.ai
+    description: Give tasks to an Automatio agent from the terminal
+    license: MIT
+    directory: bucket
+    commit_author: *author
+    commit_msg_template: "automatio {{ .Version }}"
+    repository:
+      owner: automatio-co
+      name: scoop-bucket
+      branch: main
+      git:
+        url: ssh://git@github.com/automatio-co/scoop-bucket.git
+        private_key: "{{ .Env.SCOOP_BUCKET_KEY }}"
+
+# The manifests go into dist/. The pull request to microsoft/winget-pkgs is made by hand.
+winget:
+  - name: automatio
+    publisher: Automatio
+    package_identifier: Automatio.CLI
+    package_name: Automatio CLI
+    short_description: Give tasks to an Automatio agent from the terminal
+    description: |
+      Automatio is one AI agent for automation, coding and research. Describe a job in plain words;
+      the agent works on it and brings back the result. This command line tool starts tasks, waits for
+      them, searches the web, reads pages and takes screenshots. It needs an Automatio API key.
+    license: MIT
+    license_url: https://github.com/automatio-co/cli/blob/main/LICENSE
+    copyright: Copyright (c) 2026 Automatio
+    homepage: https://automatio.ai
+    publisher_url: https://automatio.ai
+    publisher_support_url: https://github.com/automatio-co/cli/issues
+    privacy_url: https://automatio.ai/privacy
+    release_notes_url: "https://github.com/automatio-co/cli/releases/tag/{{ .Tag }}"
+    tags: [agent, ai, cli, research, screenshot, terminal, web-search]
+    skip_upload: true
+    repository:
+      owner: automatio-co
+      name: winget-pkgs
+
+release:
+  draft: false
+  footer: |
+
+    Install: `brew install automatio-co/tap/automatio`, `scoop`, `npm install -g @automatio-ai/cli` and more, see the [README](https://github.com/automatio-co/cli#install).
+
+changelog:
+  use: github
+  filters:
+    exclude: ["^docs", "^test", "^ci", "^chore"]
