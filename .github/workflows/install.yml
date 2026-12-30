@@ -69,6 +69,14 @@ jobs:
       - run: ~/go/bin/automatio --version
       - run: go install github.com/zyedidia/eget@latest
       - run: ~/go/bin/eget automatio-co/cli --asset tar.gz --file automatio --to /tmp/automatio && /tmp/automatio --version
+  npm:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: npx --yes @automatio-ai/cli --version
   packages:
     runs-on: ubuntu-latest
     strategy:
