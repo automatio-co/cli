@@ -26,8 +26,11 @@ jobs:
           "FOLDER=$folder" >> $env:GITHUB_ENV
       - run: |
           winget --version
-          winget validate --manifest $env:FOLDER
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # An older winget only warns about the address of a newer schema.
+          $said = winget validate --manifest $env:FOLDER | Out-String
+          $said
+          if ($said -notmatch 'validation succeeded') { exit 1 }
+          exit 0
       - run: |
           winget settings --enable LocalManifestFiles
           winget install --manifest $env:FOLDER --accept-source-agreements --accept-package-agreements --disable-interactivity
