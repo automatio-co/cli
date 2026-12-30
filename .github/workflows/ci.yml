@@ -34,7 +34,8 @@ jobs:
         with:
           version: "~> v2"
           args: check
-      - run: shellcheck install.sh
+      - run: shellcheck install.sh ci/plugin/plugin.sh ci/plugin/test.sh
+      - run: sh ci/plugin/test.sh
   nix:
     runs-on: ubuntu-latest
     steps:

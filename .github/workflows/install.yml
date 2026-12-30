@@ -56,6 +56,8 @@ jobs:
         with:
           install: false
       - run: mise exec github:automatio-co/cli -- automatio --version
+        env:
+          MISE_MINIMUM_RELEASE_AGE: 0s # a release of today counts too
   go:
     runs-on: ubuntu-latest
     steps:
@@ -66,7 +68,7 @@ jobs:
       - run: go install github.com/automatio-co/cli/cmd/automatio@latest
       - run: ~/go/bin/automatio --version
       - run: go install github.com/zyedidia/eget@latest
-      - run: ~/go/bin/eget automatio-co/cli --to /tmp/automatio && /tmp/automatio --version
+      - run: ~/go/bin/eget automatio-co/cli --asset tar.gz --to /tmp/automatio && /tmp/automatio --version
   packages:
     runs-on: ubuntu-latest
     strategy:

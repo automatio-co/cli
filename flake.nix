@@ -19,7 +19,7 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          version = "1.0.0";
+          version = "1.1.0";
         in
         {
           default = pkgs.buildGoModule {

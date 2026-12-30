@@ -60,17 +60,26 @@ nfpms:
         dst: /usr/share/licenses/automatio/LICENSE
 
 dockers_v2:
-  - images: [ghcr.io/automatio-co/cli]
-    tags: ["{{ .Version }}", "{{ .Major }}", latest]
-    platforms: [linux/amd64, linux/arm64]
-    labels:
-      org.opencontainers.image.title: automatio
+  - id: cli
+    images: [ghcr.io/automatio-co/cli]
+    tags: &tags ["{{ .Version }}", "{{ .Major }}", latest]
+    platforms: &platforms [linux/amd64, linux/arm64]
+    labels: &labels
+      org.opencontainers.image.title: "{{ .ProjectName }}"
       org.opencontainers.image.description: Give tasks to an Automatio agent from the terminal
       org.opencontainers.image.source: https://github.com/automatio-co/cli
       org.opencontainers.image.url: https://automatio.ai
       org.opencontainers.image.licenses: MIT
       org.opencontainers.image.version: "{{ .Version }}"
       org.opencontainers.image.revision: "{{ .FullCommit }}"
+  # The same program for Woodpecker, Drone and Harness: settings come as PLUGIN_ variables.
+  - id: ci-plugin
+    dockerfile: ci/plugin/Dockerfile
+    images: [ghcr.io/automatio-co/ci-plugin]
+    tags: *tags
+    platforms: *platforms
+    labels: *labels
+    extra_files: [ci/plugin/plugin.sh]
 
 homebrew_casks:
   - name: automatio

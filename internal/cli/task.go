@@ -33,6 +33,7 @@ func (a *app) runCommand() *cobra.Command {
 		continueID string
 		model      string
 		noWait     bool
+		idFile     string
 	)
 	command := &cobra.Command{
 		Use:   "run <goal>",
@@ -74,6 +75,11 @@ Your API key needs "Agent runs" switched on.`,
 			if err != nil {
 				return err
 			}
+			if idFile != "" {
+				if err := save(idFile, []byte(task.JobID+"\n")); err != nil {
+					a.note("%s", clean(err.Error()))
+				}
+			}
 			if noWait {
 				if a.json {
 					return a.printJSON(task.Raw)
@@ -90,6 +96,7 @@ Your API key needs "Agent runs" switched on.`,
 	command.Flags().StringVarP(&continueID, "continue", "c", "", "go on from this earlier task")
 	command.Flags().StringVar(&model, "model", "", "run on this AI model instead of your default")
 	command.Flags().BoolVar(&noWait, "no-wait", false, "start the task, print its id and return")
+	command.Flags().StringVar(&idFile, "id-file", "", "write the id of the task to this file as soon as it has started")
 	command.MarkFlagsMutuallyExclusive("no-wait", "output")
 	return command
 }

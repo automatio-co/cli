@@ -230,6 +230,15 @@ func TestNoWaitPrintsTheIDAlone(t *testing.T) {
 	}
 }
 
+func TestIDFileIsThereEvenWhenTheTaskFails(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "id")
+	f := newFake(t, map[string][]answer{start: started, get: {{200, `{"jobId":"t1","status":"failed"}`, nil}}})
+	code(t, run(t, f, "run", "x", "--id-file", file), exitFailed)
+	if id, _ := os.ReadFile(file); string(id) != "t1\n" {
+		t.Errorf("file = %q", id)
+	}
+}
+
 func TestGoalFromAFileAndStandardInput(t *testing.T) {
 	f := newFake(t, map[string][]answer{start: started})
 	r := runWith(t, context.Background(), f, []string{"run", "--no-wait", "--file", "-", "Sum up"}, func(a *app) { a.in = strings.NewReader("the text\n") })
