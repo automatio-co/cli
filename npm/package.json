@@ -1,0 +1,16 @@
+{
+  "name": "@automatio-ai/cli",
+  "version": "1.0.0",
+  "description": "Command line tool for Automatio: give tasks to an AI agent, search the web, read pages, take screenshots",
+  "keywords": ["automatio", "ai-agent", "cli", "web-search", "screenshot", "research"],
+  "homepage": "https://automatio.ai",
+  "bugs": "https://github.com/automatio-co/cli/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/automatio-co/cli.git", "directory": "npm" },
+  "license": "MIT",
+  "author": "Automatio <support@automatio.ai> (https://automatio.ai)",
+  "bin": { "automatio": "bin/automatio.js" },
+  "files": ["bin", "checksums.json", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "publishConfig": { "access": "public" },
+  "scripts": { "test": "node --test", "prepublishOnly": "node checksums.mjs && node --test" }
+}
