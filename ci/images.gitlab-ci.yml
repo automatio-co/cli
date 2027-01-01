@@ -4,11 +4,17 @@
 #   registry.gitlab.com/automatio-ai/cli            the automatio command
 #   registry.gitlab.com/automatio-ai/cli/ci-plugin  the plugin for Woodpecker, Drone and Harness
 # Start it with "Run pipeline"; VERSION is a version such as 1.1.0 (default: the newest).
+# A push to the GitLab copy runs only the small job `owner`.
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE =~ /^(web|schedule|api)$/
+    - if: $CI_PIPELINE_SOURCE =~ /^(web|schedule|api|push)$/
+
+.by-hand:
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "push"
 
 images:
+  extends: .by-hand
   image: docker:29-cli
   services: [docker:29-dind]
   variables:
@@ -80,6 +86,7 @@ images:
 # registry.gitlab.com/automatio-ai/cli/features/automatio. A version that is
 # there already is left as it is.
 features:
+  extends: .by-hand
   image: node:24
   variables:
     GIT_STRATEGY: none
@@ -89,3 +96,24 @@ features:
     - printf '{"auths":{"%s":{"auth":"%s"}}}' "$CI_REGISTRY" "$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 -w0)" > ~/.docker/config.json
     - npx --yes @devcontainers/cli@0.93.0 features publish --registry "$CI_REGISTRY" --namespace "$CI_PROJECT_PATH/features" "$CI_PROJECT_DIR/features/src"
     - npx --yes @devcontainers/cli@0.93.0 features info manifest "$CI_REGISTRY_IMAGE/features/automatio:1"
+
+# Tells Artifact Hub that both images are ours ("verified publisher"). The names
+# are the IDs of the repositories there.
+owner:
+  image:
+    name: ghcr.io/oras-project/oras:v1.3.0
+    entrypoint: [""]
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | oras login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - |
+      set -eu
+      claim() {
+        echo "repositoryID: $2" > artifacthub-repo.yml
+        oras push "$1:artifacthub.io" \
+          --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
+          artifacthub-repo.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml
+      }
+      claim "$CI_REGISTRY_IMAGE" 6b1904f0-6589-4f1a-a441-84ceefe70902
+      claim "$CI_REGISTRY_IMAGE/ci-plugin" 59a70eaa-5c17-49a5-9cea-dac76b475101
